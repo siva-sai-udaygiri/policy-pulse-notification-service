@@ -1,0 +1,31 @@
+{
+  "images": {
+    "policy-api": "123456789012.dkr.ecr.us-east-1.amazonaws.com/policy-pulse-staging/policy-api@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "billing-service": "123456789012.dkr.ecr.us-east-1.amazonaws.com/policy-pulse-staging/billing-service@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "customer-service": "123456789012.dkr.ecr.us-east-1.amazonaws.com/policy-pulse-staging/customer-service@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "notification-service": "123456789012.dkr.ecr.us-east-1.amazonaws.com/policy-pulse-staging/notification-service@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "ui": "123456789012.dkr.ecr.us-east-1.amazonaws.com/policy-pulse-staging/ui@sha256:1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "policyRoleArn": "arn:aws:iam::123456789012:role/REPLACE-policy-documents",
+  "runtime": {
+    "AWS_REGION": "us-east-1",
+    "S3_BUCKET_NAME": "REPLACE-private-documents-bucket",
+    "KAFKA_BOOTSTRAP_SERVERS": "REPLACE-private-broker:9096",
+    "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+    "KAFKA_SASL_MECHANISM": "SCRAM-SHA-512",
+    "REDIS_HOST": "REPLACE-private-redis",
+    "REDIS_PORT": "6379",
+    "SPRING_DATA_REDIS_SSL_ENABLED": "true",
+    "BILLING_GATEWAY_PROVIDER": "sandbox",
+    "NOTIFICATION_PROVIDER_MODE": "disabled",
+    "NOTIFICATION_DELIVERY_ENABLED": "false",
+    "POLICY_PULSE_INTELLIGENCE_ENABLED": "false",
+    "POLICY_PULSE_MCP_ENABLED": "false",
+    "POLICY_PULSE_CHAT_ENABLED": "false",
+    "OIDC_ISSUER": "https://REPLACE-login.example/realms/policy-pulse",
+    "OIDC_JWK_SET_URI": "https://REPLACE-login.example/realms/policy-pulse/protocol/openid-connect/certs",
+    "OIDC_TOKEN_URI": "https://REPLACE-login.example/realms/policy-pulse/protocol/openid-connect/token",
+    "CORS_ALLOWED_ORIGINS": "https://REPLACE-ui.example",
+    "KEYCLOAK_URL": "https://REPLACE-login.example"
+  }
+}

@@ -1,0 +1,106 @@
+server:
+  port: ${SERVER_PORT:8083}
+spring:
+  application:
+    name: policy-pulse-notification-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/policypulse_notification}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    properties:
+      "[security.protocol]": ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+      "[sasl.mechanism]": ${KAFKA_SASL_MECHANISM:}
+      "[sasl.jaas.config]": ${KAFKA_SASL_JAAS_CONFIG:}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:policy-pulse-notification}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 20
+      properties:
+        "[max.poll.interval.ms]": 300000
+    producer:
+      acks: all
+      properties:
+        "[enable.idempotence]": true
+        "[delivery.timeout.ms]": 10000
+        "[request.timeout.ms]": 5000
+        "[max.block.ms]": 10000
+    listener:
+      auto-startup: ${KAFKA_LISTENER_ENABLED:true}
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      "[mail.smtp.auth]": ${SMTP_AUTH:false}
+      "[mail.smtp.starttls.enable]": ${SMTP_STARTTLS:false}
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 5000
+      "[mail.smtp.writetimeout]": 5000
+customer-service:
+  graphql-url: ${CUSTOMER_GRAPHQL_URL:http://localhost:8082/graphql}
+  timeout: ${CUSTOMER_TIMEOUT:5s}
+notification:
+  grpc:
+    enabled: ${NOTIFICATION_GRPC_ENABLED:true}
+    bind-address: ${NOTIFICATION_GRPC_BIND_ADDRESS:127.0.0.1}
+    port: ${NOTIFICATION_GRPC_PORT:9093}
+    auth-token: ${NOTIFICATION_GRPC_AUTH_TOKEN:}
+    certificate-chain: ${NOTIFICATION_GRPC_CERTIFICATE_CHAIN:}
+    private-key: ${NOTIFICATION_GRPC_PRIVATE_KEY:}
+    max-call-duration: ${NOTIFICATION_GRPC_MAX_CALL_DURATION:PT5S}
+    workers: ${NOTIFICATION_GRPC_WORKERS:8}
+    queue-capacity: ${NOTIFICATION_GRPC_QUEUE_CAPACITY:100}
+  kafka:
+    billing-topic: ${BILLING_KAFKA_TOPIC:payment-events}
+    policy-topic: ${POLICY_KAFKA_TOPIC:policy-document-uploaded}
+  provider:
+    mode: ${NOTIFICATION_PROVIDER_MODE:disabled}
+    url: ${NOTIFICATION_PROVIDER_URL:}
+    token: ${NOTIFICATION_PROVIDER_TOKEN:}
+    timeout: ${NOTIFICATION_PROVIDER_TIMEOUT:5s}
+  email:
+    from: ${NOTIFICATION_EMAIL_FROM:}
+  delivery:
+    enabled: ${NOTIFICATION_DELIVERY_ENABLED:true}
+    max-attempts: ${NOTIFICATION_MAX_ATTEMPTS:5}
+    initial-backoff: ${NOTIFICATION_INITIAL_BACKOFF:10s}
+    max-backoff: ${NOTIFICATION_MAX_BACKOFF:15m}
+    poll-interval: ${NOTIFICATION_POLL_INTERVAL_MS:1000}
+    batch-size: ${NOTIFICATION_BATCH_SIZE:25}
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:${server.port}}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+# JWT issuer remains the browser-visible identity URL; JWKS may use an internal network URL.
+security:
+  jwt:
+    issuer: ${OIDC_ISSUER:http://localhost:8180/realms/policy-pulse}
+    jwk-set-uri: ${OIDC_JWK_SET_URI:http://localhost:8180/realms/policy-pulse/protocol/openid-connect/certs}
+    audience: notification-service
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  service-client:
+    client-id: policy-pulse-notification
+    client-secret: ${NOTIFICATION_CLIENT_SECRET:}
+    token-uri: ${OIDC_TOKEN_URI:http://localhost:8180/realms/policy-pulse/protocol/openid-connect/token}

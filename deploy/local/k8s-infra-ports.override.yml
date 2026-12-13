@@ -1,0 +1,9 @@
+services:
+  policy-db:
+    ports: ["127.0.0.1:15432:5432"]
+  billing-db:
+    ports: ["127.0.0.1:15433:5432"]
+  customer-db:
+    ports: ["127.0.0.1:15434:5432"]
+  notification-db:
+    ports: ["127.0.0.1:15435:5432"]

@@ -1,0 +1,1212 @@
+{
+  "observedAt": "2026-10-09T17:39:16.287Z",
+  "initialSnapshot": "D:/ReactApps/policy-pulse-notification-service/target/handoff-2026-10-09/initial-workspace.json",
+  "scope": "All Git-visible source/config/docs; ignored generated artifacts are separately inventoried",
+  "repositories": [
+    {
+      "root": "D:/ReactApps/policy-pulse-api",
+      "branch": "main",
+      "branchPreserved": true,
+      "head": "31e4dce69176b1e518fcae7898106d5e070ca49e",
+      "initialUncommittedPaths": 37,
+      "finalUncommittedPaths": 37,
+      "stagedPaths": 0,
+      "untrackedPaths": 23,
+      "uncommitted": [
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": ".gitignore"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "README.md"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "pom.xml"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/api/PolicyController.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/api/PolicyKafkaProducer.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/api/PolicyPulseApiApplication.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/api/PolicyService.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/api/S3Config.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/api/S3Service.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/api/policy/exception/GlobalExceptionHandler.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/resources/application.yml"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/test/java/com/policypulse/api/PolicyControllerTest.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/test/java/com/policypulse/api/PolicyPulseApiApplicationTests.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/test/java/com/policypulse/api/PolicyServiceTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".dockerignore"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/publish.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/security.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/verify.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".trivyignore.yaml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "Dockerfile"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "docs/AI-MCP.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "docs/SECURITY-TRIAGE.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "scripts/mcp_smoke.py"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/api/KafkaTransportProperties.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/api/PolicyOutboxPublisher.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/api/intelligence/AssistantController.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/api/intelligence/IntelligenceAccessFilter.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/api/intelligence/IntelligenceConfiguration.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/api/intelligence/IntelligenceProperties.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/api/intelligence/ReadOnlyServiceTools.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/resources/db/migration/V6__policy_transactional_outbox.sql"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/api/PolicyOutboxIntegrationTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/api/intelligence/AssistantControllerTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/api/intelligence/AssistantHttpIntegrationTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/api/intelligence/IntelligenceAccessTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/api/intelligence/McpProtocolIntegrationTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/api/intelligence/ReadOnlyServiceToolsTest.java"
+        }
+      ],
+      "sessionChanges": [
+        {
+          "path": ".github/workflows/publish.yml",
+          "kind": "modified-during-handoff",
+          "sha256": "2AF10183F18E3A4913A5BD8D8A7143D7FEBA25099A3055EF1119392EBAB721F1"
+        },
+        {
+          "path": ".github/workflows/security.yml",
+          "kind": "modified-during-handoff",
+          "sha256": "4E47491FD5EFC32B09B7EEF2D9F4BCBDF8D782C887182B10C4116D5AF5939BE4"
+        }
+      ],
+      "missingPreexistingFiles": [],
+      "gitWhitespaceCheckExitCode": 0
+    },
+    {
+      "root": "D:/ReactApps/policy-pulse-billing-service",
+      "branch": "master",
+      "branchPreserved": true,
+      "head": "d42ce7d36fb75d06faee81d3acb40b74b132c6b5",
+      "initialUncommittedPaths": 20,
+      "finalUncommittedPaths": 20,
+      "stagedPaths": 0,
+      "untrackedPaths": 7,
+      "uncommitted": [
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": ".gitignore"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "pom.xml"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/billing/config/StripeConfig.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/billing/domain/OutboxEvent.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/billing/repository/OutboxEventRepository.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/billing/scheduler/OutboxPublisherScheduler.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/billing/service/OutboxPublisherService.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/billing/service/PaymentReconciliationScheduler.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/billing/service/PremiumPaymentService.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/resources/application.yml"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/test/java/com/policypulse/billing/PolicyPulseBillingServiceApplicationTests.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/test/java/com/policypulse/billing/service/OutboxPublisherServiceTest.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/test/java/com/policypulse/billing/service/PremiumPaymentOutboxIntegrationTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".dockerignore"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/publish.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/security.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/verify.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "Dockerfile"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "README.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/resources/db/migration/V7__outbox_retry_schedule.sql"
+        }
+      ],
+      "sessionChanges": [
+        {
+          "path": ".github/workflows/publish.yml",
+          "kind": "modified-during-handoff",
+          "sha256": "9989B3A2CC4A499AABE3B8D0038C0A801D8355BA2D243FA8FCF02D88E52BC387"
+        },
+        {
+          "path": ".github/workflows/security.yml",
+          "kind": "modified-during-handoff",
+          "sha256": "F4C085341E60F7967F1AF76EC23582DB86A8B1B924B2617CD0137054076141ED"
+        },
+        {
+          "path": "pom.xml",
+          "kind": "modified-during-handoff",
+          "sha256": "F884FE5FC10A7BC7C33CBB1C1BDE4C5B174846F4418310DFB1C8CCB5A5FFC584"
+        }
+      ],
+      "missingPreexistingFiles": [],
+      "gitWhitespaceCheckExitCode": 0
+    },
+    {
+      "root": "D:/ReactApps/policy-pulse-customer-service/policy-pulse-customer-service",
+      "branch": "master",
+      "branchPreserved": true,
+      "head": "29fde0776cd2ee1ea7d63e5effe7ca740f8e591a",
+      "initialUncommittedPaths": 21,
+      "finalUncommittedPaths": 21,
+      "stagedPaths": 0,
+      "untrackedPaths": 10,
+      "uncommitted": [
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "pom.xml"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/customer/dto/LinkPolicyInput.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/customer/exception/GraphqlExceptionHandler.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/customer/graphql/CustomerGraphqlController.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/customer/repository/CustomerPolicyRepository.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/customer/service/CustomerService.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/resources/application.yml"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/main/resources/graphql/schema.graphqls"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/test/java/com/policypulse/customer/graphql/CustomerGraphqlControllerTest.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/test/java/com/policypulse/customer/repository/CustomerRepositoryIntegrationTest.java"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/test/java/com/policypulse/customer/service/CustomerServiceTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".dockerignore"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/publish.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/security.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/verify.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "Dockerfile"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "README.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/customer/client/PolicyServiceClient.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/customer/exception/PolicyNotFoundException.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/customer/exception/PolicyServiceUnavailableException.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/customer/client/PolicyServiceClientTest.java"
+        }
+      ],
+      "sessionChanges": [
+        {
+          "path": ".github/workflows/publish.yml",
+          "kind": "modified-during-handoff",
+          "sha256": "CAFB25DE51C816C8E21C46FE0A58D3534E120F095FAC96B744D8B47683E0E28A"
+        },
+        {
+          "path": ".github/workflows/security.yml",
+          "kind": "modified-during-handoff",
+          "sha256": "F4C085341E60F7967F1AF76EC23582DB86A8B1B924B2617CD0137054076141ED"
+        }
+      ],
+      "missingPreexistingFiles": [],
+      "gitWhitespaceCheckExitCode": 0
+    },
+    {
+      "root": "D:/ReactApps/policy-pulse-notification-service",
+      "branch": "master",
+      "branchPreserved": true,
+      "head": null,
+      "initialUncommittedPaths": 94,
+      "finalUncommittedPaths": 96,
+      "stagedPaths": 22,
+      "untrackedPaths": 74,
+      "uncommitted": [
+        {
+          "indexStatus": "A",
+          "worktreeStatus": " ",
+          "path": ".gitattributes"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": ".gitignore"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": " ",
+          "path": ".mvn/wrapper/maven-wrapper.properties"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": " ",
+          "path": "mvnw"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": " ",
+          "path": "mvnw.cmd"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "pom.xml"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/PolicyPulseNotificationServiceApplication.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/client/customer/CustomerNotificationProfile.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/client/customer/CustomerServiceClient.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/domain/Notification.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/domain/NotificationChannel.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/domain/NotificationStatus.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/messaging/consumer/BillingEventConsumer.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/messaging/event/EventEnvelope.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/repository/NotificationRepository.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/sender/EmailNotificationSender.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/sender/NotificationSender.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/java/com/policypulse/notification/service/NotificationEventService.java"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/resources/application.yml"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/resources/db/migration/V1__create_notification_table.sql"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/main/resources/db/migration/V2__add_notification_unique_constraint.sql"
+        },
+        {
+          "indexStatus": "A",
+          "worktreeStatus": "M",
+          "path": "src/test/java/com/policypulse/notification/PolicyPulseNotificationServiceApplicationTests.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".dockerignore"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".env.example"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/actionlint.yaml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/ci.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/deploy.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/deployment-validation.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/publish.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/security.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "Dockerfile"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "README.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/README.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/k8s/base/kustomization.yaml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/k8s/base/namespace.json"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/k8s/base/resources.json"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/k8s/bootstrap-database.sql"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/k8s/release.example.json"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/k8s/render.mjs"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/k8s/render.test.mjs"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/local/.gitignore"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/local/README.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/local/compose.intelligence.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/local/compose.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/local/init-env.ps1"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/local/smoke.py"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/local/test-mcp.ps1"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/local/test-recovery.ps1"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/observability/README.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/observability/monitoring.yaml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/terraform/.terraform.lock.hcl"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/terraform/backend.tfbackend.example"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/terraform/ci.tf"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/terraform/main.tf"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/terraform/outputs.tf"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/terraform/terraform.tfvars.example"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/terraform/variables.tf"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "deploy/terraform/versions.tf"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "docs/ARCHITECTURE.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "docs/FINAL-REPORT.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "docs/HANDOFF-EVIDENCE-2026-10-09.json"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "docs/HANDOFF-WORKTREE-2026-10-09.json"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "docs/IMPLEMENTATION-ASSESSMENT.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "docs/VERIFICATION.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "docs/grpc.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/api/NotificationController.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/api/NotificationExceptionHandler.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/api/NotificationView.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/client/customer/CustomerLookupException.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/config/KafkaConfiguration.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/config/NotificationHealthConfiguration.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/grpc/GrpcExecutorConfiguration.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/grpc/GrpcRequestInterceptor.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/grpc/NotificationGrpcServer.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/grpc/NotificationGrpcService.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/sender/NotificationDeliveryException.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/sender/ProviderGateway.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/sender/SmsNotificationSender.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/service/InvalidEventException.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/service/NotificationCommandService.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/service/NotificationConflictException.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/service/NotificationDeliveryScheduler.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/service/NotificationDeliveryService.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/service/NotificationNotFoundException.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/service/NotificationQueryService.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/java/com/policypulse/notification/service/SendNotificationCommand.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/proto/notification.proto"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/main/resources/db/migration/V3__notification_delivery_schedule.sql"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/notification/client/customer/CustomerServiceClientTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/notification/grpc/NotificationGrpcServerTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/notification/grpc/NotificationGrpcServiceTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/notification/grpc/NotificationGrpcWorkerTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/notification/messaging/EventEnvelopeTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/notification/sender/ProviderGatewayTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/notification/service/NotificationDeliveryServiceTest.java"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/test/java/com/policypulse/notification/service/NotificationEventServiceTest.java"
+        }
+      ],
+      "sessionChanges": [
+        {
+          "path": ".github/workflows/publish.yml",
+          "kind": "modified-during-handoff",
+          "sha256": "9BCB6709DA749D72CA6BC40318081616CDF60953220C61B8F2FE000D2A01DAD0"
+        },
+        {
+          "path": ".github/workflows/security.yml",
+          "kind": "modified-during-handoff",
+          "sha256": "F4C085341E60F7967F1AF76EC23582DB86A8B1B924B2617CD0137054076141ED"
+        },
+        {
+          "path": "docs/FINAL-REPORT.md",
+          "kind": "modified-during-handoff",
+          "sha256": "EDB9DE347011EA2ECA7B8173FEE9F59A27D8C98261B36907A480266F102EF505"
+        },
+        {
+          "path": "docs/HANDOFF-EVIDENCE-2026-10-09.json",
+          "kind": "added-during-handoff",
+          "sha256": "55D2CA2A438E74B35D3B219C403A83755F462743264D277E965EDBB9E95272C0"
+        },
+        {
+          "path": "docs/HANDOFF-WORKTREE-2026-10-09.json",
+          "kind": "added-during-handoff",
+          "sha256": null
+        },
+        {
+          "path": "docs/VERIFICATION.md",
+          "kind": "modified-during-handoff",
+          "sha256": "A5692B3D153CC393BC7BC4EBF9474E7EDAE0FB2A7100BB676D1ED941765B1EE4"
+        },
+        {
+          "path": "pom.xml",
+          "kind": "modified-during-handoff",
+          "sha256": "EDCBEA0F0C627C3734E76B4EEE940D10BC7A29170FD502F8FABF1D9127A42FB1"
+        }
+      ],
+      "missingPreexistingFiles": [],
+      "gitWhitespaceCheckExitCode": 0
+    },
+    {
+      "root": "D:/ReactApps/policy-pulse-ui",
+      "branch": "practice-hidden-production-incident",
+      "branchPreserved": true,
+      "head": "c54863bef13d24672b0cdb16a40ccbbae6f0724b",
+      "initialUncommittedPaths": 35,
+      "finalUncommittedPaths": 35,
+      "stagedPaths": 0,
+      "untrackedPaths": 21,
+      "uncommitted": [
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": ".gitignore"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "README.md"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "index.html"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "package-lock.json"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "package.json"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/App.css"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/App.tsx"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/api/http.ts"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/api/problemDetails.ts"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/index.css"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/pages/ApiDemoPage.tsx"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/pages/DashboardPage.tsx"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "src/pages/PoliciesPage.tsx"
+        },
+        {
+          "indexStatus": " ",
+          "worktreeStatus": "M",
+          "path": "vite.config.ts"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".dockerignore"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".env.example"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/ci.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/publish.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": ".github/workflows/security.yml"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "Dockerfile"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "docs/VERIFICATION-2026-10-06.md"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "nginx/default.conf.template"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/api/graphql.ts"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/api/services.ts"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/components/Shared.tsx"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/format.ts"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/hooks/useRemote.ts"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/pages/BillingPage.tsx"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/pages/CustomersPage.tsx"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "src/pages/NotificationsPage.tsx"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "tests/browser-smoke.mjs"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "tests/browser-stack-smoke.mjs"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "tests/gateway-smoke.mjs"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "tests/graphql.test.mjs"
+        },
+        {
+          "indexStatus": "?",
+          "worktreeStatus": "?",
+          "path": "tests/http.test.mjs"
+        }
+      ],
+      "sessionChanges": [
+        {
+          "path": ".github/workflows/publish.yml",
+          "kind": "modified-during-handoff",
+          "sha256": "37BE9C85C56A3C54070C74140957F1CBAE907CC38F046D171D9C83AF88F3B259"
+        },
+        {
+          "path": ".github/workflows/security.yml",
+          "kind": "modified-during-handoff",
+          "sha256": "F4C085341E60F7967F1AF76EC23582DB86A8B1B924B2617CD0137054076141ED"
+        }
+      ],
+      "missingPreexistingFiles": [],
+      "gitWhitespaceCheckExitCode": 0
+    }
+  ]
+}

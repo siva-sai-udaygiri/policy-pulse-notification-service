@@ -1,0 +1,5 @@
+.env
+mcp-secrets.env
+smoke-result.json
+results/
+*.log

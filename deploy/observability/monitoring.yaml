@@ -1,0 +1,75 @@
+# Requires an existing Prometheus Operator. Match its configured selectors before applying.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: policy-pulse
+  namespace: policy-pulse
+  labels:
+    app.kubernetes.io/part-of: policy-pulse
+spec:
+  jobLabel: app.kubernetes.io/name
+  namespaceSelector:
+    matchNames: [policy-pulse]
+  selector:
+    matchLabels:
+      policy-pulse.io/metrics: "true"
+  endpoints:
+    - port: management
+      path: /actuator/prometheus
+      interval: 30s
+      scrapeTimeout: 10s
+      # Supply the same confidential-client credential as the production identity provider.
+      # This Secret belongs in the policy-pulse namespace and is managed outside Git.
+      oauth2:
+        clientId:
+          secret:
+            name: policy-pulse-monitoring-oauth
+            key: client-id
+        clientSecret:
+          name: policy-pulse-monitoring-oauth
+          key: client-secret
+        tokenUrl: https://REPLACE-login.example/realms/policy-pulse/protocol/openid-connect/token
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: policy-pulse
+  namespace: policy-pulse
+  labels:
+    app.kubernetes.io/part-of: policy-pulse
+spec:
+  groups:
+    - name: policy-pulse
+      rules:
+        - alert: PolicyPulseServiceUnavailable
+          expr: max by (job) (up{namespace="policy-pulse",job=~"policy-api|billing-service|customer-service|notification-service"}) == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "All scraped instances of {{ $labels.job }} are unavailable"
+            description: "Inspect rollout status, private management access, and application logs."
+        - alert: PolicyPulseHttpErrors
+          expr: (sum by (job) (rate(http_server_requests_seconds_count{namespace="policy-pulse",status=~"5.."}[5m])) / clamp_min(sum by (job) (rate(http_server_requests_seconds_count{namespace="policy-pulse"}[5m])), 0.01)) > 0.05
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.job }} HTTP server errors exceed 5%"
+            description: "Review dependency health and failed requests; never include customer data in alert messages."
+        - alert: PolicyPulseSlowRequests
+          expr: (sum by (job) (rate(http_server_requests_seconds_sum{namespace="policy-pulse",uri!~"/actuator/.*"}[5m])) / clamp_min(sum by (job) (rate(http_server_requests_seconds_count{namespace="policy-pulse",uri!~"/actuator/.*"}[5m])), 0.01)) > 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.job }} mean HTTP duration exceeds one second"
+            description: "Check database pools, downstream timeouts, and Kafka/provider latency."
+        - alert: PolicyPulseJvmHeapPressure
+          expr: (sum by (job, instance) (jvm_memory_used_bytes{namespace="policy-pulse",area="heap"}) / sum by (job, instance) (jvm_memory_max_bytes{namespace="policy-pulse",area="heap"} > 0)) > 0.9
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.job }} heap usage exceeds 90%"
+            description: "Inspect heap allocation, garbage collection and container memory limits before scaling."

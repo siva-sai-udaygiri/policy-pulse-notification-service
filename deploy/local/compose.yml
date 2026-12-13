@@ -1,0 +1,273 @@
+name: policy-pulse-local
+
+x-postgres: &postgres
+  image: postgres:16-alpine
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+    interval: 5s
+    timeout: 3s
+    retries: 30
+  restart: unless-stopped
+
+x-security-environment: &security-environment
+  OIDC_ISSUER: http://localhost:8180/realms/policy-pulse
+  OIDC_JWK_SET_URI: http://keycloak:8080/realms/policy-pulse/protocol/openid-connect/certs
+  OIDC_TOKEN_URI: http://keycloak:8080/realms/policy-pulse/protocol/openid-connect/token
+  CORS_ALLOWED_ORIGINS: http://localhost:5173
+
+services:
+  keycloak-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Run init-env.ps1 first}
+    volumes: [keycloak-data:/var/lib/postgresql/data]
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.1
+    mem_limit: 768m
+    command: ["start-dev", "--import-realm"]
+    ports: ["127.0.0.1:8180:8080"]
+    environment:
+      JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx384m"
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: bootstrap-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME: http://localhost:8180
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      CUSTOMER_CLIENT_SECRET: ${CUSTOMER_CLIENT_SECRET}
+      NOTIFICATION_CLIENT_SECRET: ${NOTIFICATION_CLIENT_SECRET}
+      INTELLIGENCE_CLIENT_SECRET: ${INTELLIGENCE_CLIENT_SECRET}
+      MONITORING_CLIENT_SECRET: ${MONITORING_CLIENT_SECRET:?Run init-env.ps1 first}
+      LOCAL_ADMIN_PASSWORD: ${LOCAL_ADMIN_PASSWORD}
+      LOCAL_POLICY_MANAGER_PASSWORD: ${LOCAL_POLICY_MANAGER_PASSWORD}
+      LOCAL_BILLING_MANAGER_PASSWORD: ${LOCAL_BILLING_MANAGER_PASSWORD}
+      LOCAL_SUPPORT_PASSWORD: ${LOCAL_SUPPORT_PASSWORD}
+      LOCAL_READER_PASSWORD: ${LOCAL_READER_PASSWORD}
+      LOCAL_UNASSIGNED_PASSWORD: ${LOCAL_UNASSIGNED_PASSWORD}
+    volumes: ["./keycloak/policy-pulse-realm.json:/opt/keycloak/data/import/policy-pulse-realm.json:ro"]
+    depends_on:
+      keycloak-db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /health/ready HTTP/1.0\r\n\r\n' >&3; grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 5s
+      start_period: 60s
+      retries: 60
+  policy-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: policypulse
+      POSTGRES_USER: policy_app
+      POSTGRES_PASSWORD: ${POLICY_DB_PASSWORD:?Run init-env.ps1 first}
+    volumes: [policy-data:/var/lib/postgresql/data]
+  billing-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: policypulse_billing
+      POSTGRES_USER: billing_app
+      POSTGRES_PASSWORD: ${BILLING_DB_PASSWORD:?Run init-env.ps1 first}
+    volumes: [billing-data:/var/lib/postgresql/data]
+  customer-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: policypulse_customer
+      POSTGRES_USER: customer_app
+      POSTGRES_PASSWORD: ${CUSTOMER_DB_PASSWORD:?Run init-env.ps1 first}
+    volumes: [customer-data:/var/lib/postgresql/data]
+  notification-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: policypulse_notification
+      POSTGRES_USER: notification_app
+      POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?Run init-env.ps1 first}
+    volumes: [notification-data:/var/lib/postgresql/data]
+
+  kafka-volume-init:
+    image: apache/kafka:3.9.2
+    user: root
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["chown 1000:1000 /var/lib/kafka/data"]
+    volumes: [kafka-data:/var/lib/kafka/data]
+  kafka:
+    image: apache/kafka:3.9.2
+    ports: ["127.0.0.1:9092:9092"]
+    depends_on:
+      kafka-volume-init: {condition: service_completed_successfully}
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:29093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:29092", "--list"]
+      interval: 10s
+      timeout: 8s
+      retries: 30
+    volumes: [kafka-data:/tmp/kraft-combined-logs]
+  kafka-init:
+    image: apache/kafka:3.9.2
+    depends_on:
+      kafka: {condition: service_healthy}
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        for topic in payment-events policy-document-uploaded payment-events.DLT policy-document-uploaded.DLT; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic "$$topic" --partitions 3 --replication-factor 1
+        done
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  s3:
+    image: localstack/localstack:4.5.0
+    environment:
+      SERVICES: s3
+      AWS_DEFAULT_REGION: us-east-1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  s3-init:
+    image: localstack/localstack:4.5.0
+    depends_on:
+      s3: {condition: service_healthy}
+    environment:
+      AWS_ACCESS_KEY_ID: ${LOCAL_AWS_ACCESS_KEY_ID:?Run init-env.ps1 first}
+      AWS_SECRET_ACCESS_KEY: ${LOCAL_AWS_SECRET_ACCESS_KEY:?Run init-env.ps1 first}
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - awslocal --endpoint-url=http://s3:4566 s3api head-bucket --bucket policy-pulse-documents 2>/dev/null || awslocal --endpoint-url=http://s3:4566 s3 mb s3://policy-pulse-documents
+
+  policy-api:
+    build: ../../../policy-pulse-api
+    image: policy-pulse-api:local
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      <<: *security-environment
+      INTELLIGENCE_CLIENT_SECRET: ${INTELLIGENCE_CLIENT_SECRET}
+      DB_URL: jdbc:postgresql://policy-db:5432/policypulse
+      DB_USERNAME: policy_app
+      DB_PASSWORD: ${POLICY_DB_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      S3_ENDPOINT: http://s3:4566
+      S3_BUCKET_NAME: policy-pulse-documents
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: ${LOCAL_AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${LOCAL_AWS_SECRET_ACCESS_KEY}
+    depends_on:
+      keycloak: {condition: service_healthy}
+      policy-db: {condition: service_healthy}
+      kafka-init: {condition: service_completed_successfully}
+      s3-init: {condition: service_completed_successfully}
+
+  billing-service:
+    build: ../../../policy-pulse-billing-service
+    image: policy-pulse-billing:local
+    ports: ["127.0.0.1:8081:8081"]
+    environment:
+      <<: *security-environment
+      DB_URL: jdbc:postgresql://billing-db:5432/policypulse_billing
+      DB_USERNAME: billing_app
+      DB_PASSWORD: ${BILLING_DB_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      REDIS_HOST: redis
+      BILLING_GATEWAY_PROVIDER: sandbox
+    depends_on:
+      keycloak: {condition: service_healthy}
+      billing-db: {condition: service_healthy}
+      kafka-init: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  customer-service:
+    build: ../../../policy-pulse-customer-service/policy-pulse-customer-service
+    image: policy-pulse-customer:local
+    ports: ["127.0.0.1:8082:8082"]
+    environment:
+      <<: *security-environment
+      CUSTOMER_CLIENT_SECRET: ${CUSTOMER_CLIENT_SECRET}
+      DB_URL: jdbc:postgresql://customer-db:5432/policypulse_customer
+      DB_USERNAME: customer_app
+      DB_PASSWORD: ${CUSTOMER_DB_PASSWORD}
+      POLICY_SERVICE_URL: http://policy-api:8080
+    depends_on:
+      keycloak: {condition: service_healthy}
+      customer-db: {condition: service_healthy}
+      policy-api: {condition: service_started}
+
+  notification-service:
+    build: ../..
+    image: policy-pulse-notification:local
+    ports:
+      - "127.0.0.1:8083:8083"
+      - "127.0.0.1:9093:9093"
+    environment:
+      <<: *security-environment
+      NOTIFICATION_CLIENT_SECRET: ${NOTIFICATION_CLIENT_SECRET}
+      DB_URL: jdbc:postgresql://notification-db:5432/policypulse_notification
+      DB_USERNAME: notification_app
+      DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      CUSTOMER_GRAPHQL_URL: http://customer-service:8082/graphql
+      NOTIFICATION_PROVIDER_MODE: local
+      NOTIFICATION_GRPC_BIND_ADDRESS: 127.0.0.1
+      NOTIFICATION_GRPC_AUTH_TOKEN: ${NOTIFICATION_GRPC_AUTH_TOKEN}
+    depends_on:
+      keycloak: {condition: service_healthy}
+      notification-db: {condition: service_healthy}
+      kafka-init: {condition: service_completed_successfully}
+      customer-service: {condition: service_started}
+
+  ui:
+    build: ../../../policy-pulse-ui
+    image: policy-pulse-ui:local
+    ports: ["127.0.0.1:5173:80"]
+    depends_on:
+      - policy-api
+      - billing-service
+      - customer-service
+      - notification-service
+
+  smoke:
+    environment:
+      POLICY_PULSE_ACCESS_TOKEN: ${POLICY_PULSE_ACCESS_TOKEN:-}
+    image: python:3.12-alpine
+    profiles: [tools]
+    volumes: ["./smoke.py:/checks/smoke.py:ro", "./results:/results"]
+    entrypoint: ["python", "/checks/smoke.py", "--policy", "http://policy-api:8080", "--billing", "http://billing-service:8081", "--customer", "http://customer-service:8082", "--notification", "http://notification-service:8083"]
+    depends_on:
+      - policy-api
+      - billing-service
+      - customer-service
+      - notification-service
+
+volumes:
+  keycloak-data:
+  policy-data:
+  billing-data:
+  customer-data:
+  notification-data:
+  kafka-data:
+  redis-data:

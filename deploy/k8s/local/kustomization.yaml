@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../base
+
+images:
+  - name: policy-pulse/policy-api
+    newName: policy-pulse-api
+    newTag: local
+  - name: policy-pulse/billing-service
+    newName: policy-pulse-billing
+    newTag: local
+  - name: policy-pulse/customer-service
+    newName: policy-pulse-customer
+    newTag: local
+  - name: policy-pulse/notification-service
+    newName: policy-pulse-notification
+    newTag: local
+  - name: policy-pulse/ui
+    newName: policy-pulse-ui
+    newTag: local

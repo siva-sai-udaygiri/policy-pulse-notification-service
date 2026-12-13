@@ -1,0 +1,549 @@
+{
+  "realm": "policy-pulse",
+  "enabled": true,
+  "displayName": "Policy Pulse",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "passwordPolicy": "length(12)",
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN"
+      },
+      {
+        "name": "POLICY_MANAGER"
+      },
+      {
+        "name": "BILLING_MANAGER"
+      },
+      {
+        "name": "SUPPORT"
+      },
+      {
+        "name": "READ_ONLY"
+      },
+      {
+        "name": "SERVICE_POLICY_READ"
+      },
+      {
+        "name": "SERVICE_CUSTOMER_READ"
+      },
+      {
+        "name": "SERVICE_AI_READ"
+      },
+      {
+        "name": "SERVICE_METRICS_READ"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "policy-pulse-ui",
+      "name": "Policy Pulse React",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      },
+      "defaultClientScopes": [
+        "basic",
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "multivalued": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-policy-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "policy-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-billing-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "billing-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-customer-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "customer-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-notification-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "notification-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "policy-pulse-customer",
+      "name": "Policy Pulse customer service",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${CUSTOMER_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "basic"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "multivalued": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-policy-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "policy-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "policy-pulse-notification",
+      "name": "Policy Pulse notification service",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${NOTIFICATION_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "basic"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "multivalued": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-customer-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "customer-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "policy-pulse-intelligence",
+      "name": "Policy Pulse intelligence service",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${INTELLIGENCE_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "basic"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "multivalued": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-policy-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "policy-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-billing-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "billing-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-customer-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "customer-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-notification-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "notification-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "policy-pulse-monitoring",
+      "name": "Policy Pulse monitoring",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${MONITORING_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "basic"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "multivalued": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-policy-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "policy-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-billing-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "billing-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-customer-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "customer-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-notification-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "notification-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "scopeMappings": [
+    {
+      "client": "policy-pulse-ui",
+      "roles": [
+        "ADMIN",
+        "POLICY_MANAGER",
+        "BILLING_MANAGER",
+        "SUPPORT",
+        "READ_ONLY"
+      ]
+    },
+    {
+      "client": "policy-pulse-customer",
+      "roles": [
+        "SERVICE_POLICY_READ"
+      ]
+    },
+    {
+      "client": "policy-pulse-notification",
+      "roles": [
+        "SERVICE_CUSTOMER_READ"
+      ]
+    },
+    {
+      "client": "policy-pulse-intelligence",
+      "roles": [
+        "SERVICE_AI_READ"
+      ]
+    },
+    {
+      "client": "policy-pulse-monitoring",
+      "roles": [
+        "SERVICE_METRICS_READ"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "admin",
+      "email": "admin@example.test",
+      "requiredActions": [],
+      "realmRoles": [
+        "ADMIN"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${LOCAL_ADMIN_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "policy-manager",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "policy-manager",
+      "email": "policy-manager@example.test",
+      "requiredActions": [],
+      "realmRoles": [
+        "POLICY_MANAGER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${LOCAL_POLICY_MANAGER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "billing-manager",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "billing-manager",
+      "email": "billing-manager@example.test",
+      "requiredActions": [],
+      "realmRoles": [
+        "BILLING_MANAGER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${LOCAL_BILLING_MANAGER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "support",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "support",
+      "email": "support@example.test",
+      "requiredActions": [],
+      "realmRoles": [
+        "SUPPORT"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${LOCAL_SUPPORT_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "reader",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "reader",
+      "email": "reader@example.test",
+      "requiredActions": [],
+      "realmRoles": [
+        "READ_ONLY"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${LOCAL_READER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "unassigned",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "unassigned",
+      "email": "unassigned@example.test",
+      "requiredActions": [],
+      "realmRoles": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${LOCAL_UNASSIGNED_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "service-account-policy-pulse-customer",
+      "enabled": true,
+      "serviceAccountClientId": "policy-pulse-customer",
+      "realmRoles": [
+        "SERVICE_POLICY_READ"
+      ]
+    },
+    {
+      "username": "service-account-policy-pulse-notification",
+      "enabled": true,
+      "serviceAccountClientId": "policy-pulse-notification",
+      "realmRoles": [
+        "SERVICE_CUSTOMER_READ"
+      ]
+    },
+    {
+      "username": "service-account-policy-pulse-intelligence",
+      "enabled": true,
+      "serviceAccountClientId": "policy-pulse-intelligence",
+      "realmRoles": [
+        "SERVICE_AI_READ"
+      ]
+    },
+    {
+      "username": "service-account-policy-pulse-monitoring",
+      "enabled": true,
+      "serviceAccountClientId": "policy-pulse-monitoring",
+      "realmRoles": [
+        "SERVICE_METRICS_READ"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+name: Deployment validation
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test deploy/k8s/render.test.mjs
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.16.4'
+      - run: terraform -chdir=deploy/terraform fmt -check -recursive
+      - run: terraform -chdir=deploy/terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=deploy/terraform validate -no-color
+      - name: Validate Kubernetes resource schemas
+        run: |
+          docker run --rm -v "$PWD/deploy/k8s/base:/manifests:ro" ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary /manifests/namespace.json /manifests/resources.json

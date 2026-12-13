@@ -1,0 +1,51 @@
+HELP.md
+*.log
+.env
+.env.*
+!.env.example
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+# Deployment runtime inputs and local validation tooling
+deploy/.tools/
+deploy/k8s/release.json
+deploy/k8s/rendered.json
+deploy/k8s/secrets*.json
+deploy/k8s/*.env
+deploy/k8s/kubeconfig*
+deploy/terraform/.terraform/
+deploy/terraform/*.tfstate*
+deploy/terraform/*.tfplan
+deploy/terraform/*.tfvars
+deploy/terraform/*.tfbackend
+deploy/terraform/crash.log

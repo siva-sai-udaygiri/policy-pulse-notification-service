@@ -1,0 +1,8 @@
+.git
+.idea
+target
+deploy
+docs
+*.log
+.env
+.env.*

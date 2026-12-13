@@ -1,0 +1,24 @@
+# Optional local-only read-only MCP verification; merge after compose.yml.
+services:
+  policy-api:
+    environment:
+      POLICY_PULSE_INTELLIGENCE_ENABLED: "true"
+      POLICY_PULSE_MCP_ENABLED: "true"
+      POLICY_PULSE_CHAT_ENABLED: "false"
+      # Local JVMs share a constrained workstation. Keep deadlines bounded without retries.
+      AI_API_TIMEOUT: 8s
+      MCP_REQUEST_TIMEOUT: 25s
+      POLICY_PULSE_INTELLIGENCE_TOKEN: ${POLICY_PULSE_INTELLIGENCE_TOKEN:?Generate a dedicated token first}
+      AI_POLICY_URL: http://policy-api:8080
+      AI_BILLING_URL: http://billing-service:8081
+      AI_CUSTOMER_URL: http://customer-service:8082
+      AI_NOTIFICATION_URL: http://notification-service:8083
+  mcp-smoke:
+    image: python:3.12-alpine
+    profiles: [tools]
+    environment:
+      POLICY_PULSE_INTELLIGENCE_TOKEN: ${POLICY_PULSE_INTELLIGENCE_TOKEN:?Generate a dedicated token first}
+    volumes:
+      - ../../../policy-pulse-api/scripts/mcp_smoke.py:/checks/mcp_smoke.py:ro
+      - ./results:/results
+    entrypoint: ["python", "/checks/mcp_smoke.py", "--base-url", "http://policy-api:8080", "--baseline", "/results/smoke-result.json", "--output", "/results/mcp-result.json"]

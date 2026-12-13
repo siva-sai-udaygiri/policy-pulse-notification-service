@@ -1,0 +1,1554 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "policy-pulse-runtime",
+        "namespace": "policy-pulse"
+      },
+      "data": {
+        "AWS_REGION": "REPLACE",
+        "S3_BUCKET_NAME": "REPLACE",
+        "KAFKA_BOOTSTRAP_SERVERS": "REPLACE",
+        "KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+        "KAFKA_SASL_MECHANISM": "SCRAM-SHA-512",
+        "REDIS_HOST": "REPLACE",
+        "REDIS_PORT": "6379",
+        "SPRING_DATA_REDIS_SSL_ENABLED": "true",
+        "BILLING_GATEWAY_PROVIDER": "sandbox",
+        "NOTIFICATION_PROVIDER_MODE": "disabled",
+        "NOTIFICATION_DELIVERY_ENABLED": "false",
+        "POLICY_PULSE_INTELLIGENCE_ENABLED": "false",
+        "POLICY_PULSE_MCP_ENABLED": "false",
+        "POLICY_PULSE_CHAT_ENABLED": "false",
+        "OIDC_ISSUER": "https://REPLACE-login.example/realms/policy-pulse",
+        "OIDC_JWK_SET_URI": "https://REPLACE-login.example/realms/policy-pulse/protocol/openid-connect/certs",
+        "OIDC_TOKEN_URI": "https://REPLACE-login.example/realms/policy-pulse/protocol/openid-connect/token",
+        "CORS_ALLOWED_ORIGINS": "https://REPLACE-ui.example",
+        "KEYCLOAK_URL": "https://REPLACE-login.example"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ServiceAccount",
+      "metadata": {
+        "name": "policy-api",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "policy-api",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "automountServiceAccountToken": true
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "policy-api",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "policy-api",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "spec": {
+        "replicas": 2,
+        "revisionHistoryLimit": 3,
+        "progressDeadlineSeconds": 600,
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "policy-api"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "policy-api",
+              "app.kubernetes.io/part-of": "policy-pulse"
+            }
+          },
+          "spec": {
+            "serviceAccountName": "policy-api",
+            "terminationGracePeriodSeconds": 45,
+            "securityContext": {
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "policy-api",
+                "image": "policy-pulse/policy-api:REPLACE",
+                "imagePullPolicy": "IfNotPresent",
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 8080
+                  },
+                  {
+                    "name": "management",
+                    "containerPort": 9091
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE",
+                    "value": "readinessState,db"
+                  },
+                  {
+                    "name": "JAVA_TOOL_OPTIONS",
+                    "value": "-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError"
+                  },
+                  {
+                    "name": "SERVER_SHUTDOWN",
+                    "value": "graceful"
+                  },
+                  {
+                    "name": "AWS_STS_REGIONAL_ENDPOINTS",
+                    "value": "regional"
+                  },
+                  {
+                    "name": "POLICY_EVENTS_TOPIC",
+                    "value": "policy-document-uploaded"
+                  },
+                  {
+                    "name": "MANAGEMENT_SERVER_PORT",
+                    "value": "9091"
+                  },
+                  {
+                    "name": "AI_POLICY_URL",
+                    "value": "http://policy-api:8080"
+                  },
+                  {
+                    "name": "AI_BILLING_URL",
+                    "value": "http://billing-service:8081"
+                  },
+                  {
+                    "name": "AI_CUSTOMER_URL",
+                    "value": "http://customer-service:8082"
+                  },
+                  {
+                    "name": "AI_NOTIFICATION_URL",
+                    "value": "http://notification-service:8083"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "250m",
+                    "memory": "512Mi"
+                  },
+                  "limits": {
+                    "cpu": "2",
+                    "memory": "1Gi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "runAsNonRoot": true,
+                  "runAsUser": 10001,
+                  "runAsGroup": 10001,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "startupProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/liveness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 60
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/liveness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 10,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 3
+                },
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/readiness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 3
+                },
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "policy-pulse-runtime"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "policy-api-secrets"
+                    }
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  },
+                  {
+                    "name": "rds-ca",
+                    "mountPath": "/etc/rds",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tmp",
+                "emptyDir": {
+                  "sizeLimit": "256Mi"
+                }
+              },
+              {
+                "name": "rds-ca",
+                "configMap": {
+                  "name": "rds-ca"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "policy-api",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "policy-api",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app.kubernetes.io/name": "policy-api"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8080,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "policy-api",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "minAvailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "policy-api"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ServiceAccount",
+      "metadata": {
+        "name": "billing-service",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "billing-service",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "automountServiceAccountToken": false
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "billing-service",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "billing-service",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "spec": {
+        "replicas": 2,
+        "revisionHistoryLimit": 3,
+        "progressDeadlineSeconds": 600,
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "billing-service"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "billing-service",
+              "app.kubernetes.io/part-of": "policy-pulse"
+            }
+          },
+          "spec": {
+            "serviceAccountName": "billing-service",
+            "terminationGracePeriodSeconds": 45,
+            "securityContext": {
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "billing-service",
+                "image": "policy-pulse/billing-service:REPLACE",
+                "imagePullPolicy": "IfNotPresent",
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 8081
+                  },
+                  {
+                    "name": "management",
+                    "containerPort": 9091
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE",
+                    "value": "readinessState,db"
+                  },
+                  {
+                    "name": "JAVA_TOOL_OPTIONS",
+                    "value": "-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError"
+                  },
+                  {
+                    "name": "SERVER_SHUTDOWN",
+                    "value": "graceful"
+                  },
+                  {
+                    "name": "BILLING_PAYMENT_TOPIC",
+                    "value": "payment-events"
+                  },
+                  {
+                    "name": "MANAGEMENT_SERVER_PORT",
+                    "value": "9091"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "250m",
+                    "memory": "512Mi"
+                  },
+                  "limits": {
+                    "cpu": "2",
+                    "memory": "1Gi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "runAsNonRoot": true,
+                  "runAsUser": 10001,
+                  "runAsGroup": 10001,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "startupProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/liveness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 60
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/liveness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 10,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 3
+                },
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/readiness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 3
+                },
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "policy-pulse-runtime"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "billing-service-secrets"
+                    }
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  },
+                  {
+                    "name": "rds-ca",
+                    "mountPath": "/etc/rds",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tmp",
+                "emptyDir": {
+                  "sizeLimit": "256Mi"
+                }
+              },
+              {
+                "name": "rds-ca",
+                "configMap": {
+                  "name": "rds-ca"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "billing-service",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "billing-service",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app.kubernetes.io/name": "billing-service"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8081,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "billing-service",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "minAvailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "billing-service"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ServiceAccount",
+      "metadata": {
+        "name": "customer-service",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "customer-service",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "automountServiceAccountToken": false
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "customer-service",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "customer-service",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "spec": {
+        "replicas": 2,
+        "revisionHistoryLimit": 3,
+        "progressDeadlineSeconds": 600,
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "customer-service"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "customer-service",
+              "app.kubernetes.io/part-of": "policy-pulse"
+            }
+          },
+          "spec": {
+            "serviceAccountName": "customer-service",
+            "terminationGracePeriodSeconds": 45,
+            "securityContext": {
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "customer-service",
+                "image": "policy-pulse/customer-service:REPLACE",
+                "imagePullPolicy": "IfNotPresent",
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 8082
+                  },
+                  {
+                    "name": "management",
+                    "containerPort": 9091
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE",
+                    "value": "readinessState,db"
+                  },
+                  {
+                    "name": "JAVA_TOOL_OPTIONS",
+                    "value": "-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError"
+                  },
+                  {
+                    "name": "SERVER_SHUTDOWN",
+                    "value": "graceful"
+                  },
+                  {
+                    "name": "POLICY_SERVICE_URL",
+                    "value": "http://policy-api:8080"
+                  },
+                  {
+                    "name": "GRAPHIQL_ENABLED",
+                    "value": "false"
+                  },
+                  {
+                    "name": "MANAGEMENT_SERVER_PORT",
+                    "value": "9091"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "250m",
+                    "memory": "512Mi"
+                  },
+                  "limits": {
+                    "cpu": "2",
+                    "memory": "1Gi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "runAsNonRoot": true,
+                  "runAsUser": 10001,
+                  "runAsGroup": 10001,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "startupProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/liveness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 60
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/liveness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 10,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 3
+                },
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/readiness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 3
+                },
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "policy-pulse-runtime"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "customer-service-secrets"
+                    }
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  },
+                  {
+                    "name": "rds-ca",
+                    "mountPath": "/etc/rds",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tmp",
+                "emptyDir": {
+                  "sizeLimit": "256Mi"
+                }
+              },
+              {
+                "name": "rds-ca",
+                "configMap": {
+                  "name": "rds-ca"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "customer-service",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "customer-service",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app.kubernetes.io/name": "customer-service"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8082,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "customer-service",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "minAvailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "customer-service"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ServiceAccount",
+      "metadata": {
+        "name": "notification-service",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "notification-service",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "automountServiceAccountToken": false
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "notification-service",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "notification-service",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "spec": {
+        "replicas": 2,
+        "revisionHistoryLimit": 3,
+        "progressDeadlineSeconds": 600,
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "notification-service"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "notification-service",
+              "app.kubernetes.io/part-of": "policy-pulse"
+            }
+          },
+          "spec": {
+            "serviceAccountName": "notification-service",
+            "terminationGracePeriodSeconds": 45,
+            "securityContext": {
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "notification-service",
+                "image": "policy-pulse/notification-service:REPLACE",
+                "imagePullPolicy": "IfNotPresent",
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 8083
+                  },
+                  {
+                    "name": "management",
+                    "containerPort": 9091
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE",
+                    "value": "readinessState,db"
+                  },
+                  {
+                    "name": "JAVA_TOOL_OPTIONS",
+                    "value": "-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError"
+                  },
+                  {
+                    "name": "SERVER_SHUTDOWN",
+                    "value": "graceful"
+                  },
+                  {
+                    "name": "CUSTOMER_GRAPHQL_URL",
+                    "value": "http://customer-service:8082/graphql"
+                  },
+                  {
+                    "name": "NOTIFICATION_GRPC_ENABLED",
+                    "value": "false"
+                  },
+                  {
+                    "name": "BILLING_KAFKA_TOPIC",
+                    "value": "payment-events"
+                  },
+                  {
+                    "name": "POLICY_KAFKA_TOPIC",
+                    "value": "policy-document-uploaded"
+                  },
+                  {
+                    "name": "KAFKA_CONSUMER_GROUP",
+                    "value": "policy-pulse-notification"
+                  },
+                  {
+                    "name": "MANAGEMENT_SERVER_PORT",
+                    "value": "9091"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "250m",
+                    "memory": "512Mi"
+                  },
+                  "limits": {
+                    "cpu": "2",
+                    "memory": "1Gi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "runAsNonRoot": true,
+                  "runAsUser": 10001,
+                  "runAsGroup": 10001,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "startupProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/liveness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 60
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/liveness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 10,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 3
+                },
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/actuator/health/readiness",
+                    "port": "management"
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 3
+                },
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "policy-pulse-runtime"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "notification-service-secrets"
+                    }
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  },
+                  {
+                    "name": "rds-ca",
+                    "mountPath": "/etc/rds",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tmp",
+                "emptyDir": {
+                  "sizeLimit": "256Mi"
+                }
+              },
+              {
+                "name": "rds-ca",
+                "configMap": {
+                  "name": "rds-ca"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "notification-service",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "notification-service",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app.kubernetes.io/name": "notification-service"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 8083,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "notification-service",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "minAvailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "notification-service"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ServiceAccount",
+      "metadata": {
+        "name": "ui",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "ui",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "automountServiceAccountToken": false
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "ui",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "ui",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "spec": {
+        "replicas": 2,
+        "revisionHistoryLimit": 3,
+        "progressDeadlineSeconds": 600,
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "ui"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "ui",
+              "app.kubernetes.io/part-of": "policy-pulse"
+            }
+          },
+          "spec": {
+            "serviceAccountName": "ui",
+            "terminationGracePeriodSeconds": 45,
+            "securityContext": {
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "ui",
+                "image": "policy-pulse/ui:REPLACE",
+                "imagePullPolicy": "IfNotPresent",
+                "ports": [
+                  {
+                    "name": "http",
+                    "containerPort": 80
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "KEYCLOAK_URL",
+                    "valueFrom": {
+                      "configMapKeyRef": {
+                        "name": "policy-pulse-runtime",
+                        "key": "KEYCLOAK_URL"
+                      }
+                    }
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  },
+                  "limits": {
+                    "cpu": "500m",
+                    "memory": "256Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "NET_RAW"
+                    ]
+                  }
+                },
+                "startupProbe": {
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": "http"
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 60
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": "http"
+                  },
+                  "periodSeconds": 10,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 3
+                },
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": "http"
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 3,
+                  "failureThreshold": 3
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "ui",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "ui",
+          "app.kubernetes.io/part-of": "policy-pulse"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app.kubernetes.io/name": "ui"
+        },
+        "ports": [
+          {
+            "name": "http",
+            "port": 80,
+            "targetPort": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "ui",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "minAvailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "ui"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "default-deny-ingress",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "podSelector": {},
+        "policyTypes": [
+          "Ingress"
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "allow-policy-api",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "policy-api"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "ui"
+                  }
+                }
+              },
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "customer-service"
+                  }
+                }
+              },
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "notification-service"
+                  }
+                }
+              },
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "policy-api"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 8080
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "allow-billing-service",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "billing-service"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "ui"
+                  }
+                }
+              },
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "notification-service"
+                  }
+                }
+              },
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "policy-api"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 8081
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "allow-customer-service",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "customer-service"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "ui"
+                  }
+                }
+              },
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "notification-service"
+                  }
+                }
+              },
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "policy-api"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 8082
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "allow-notification-service",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "notification-service"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "ui"
+                  }
+                }
+              },
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "policy-api"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 8083
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "allow-ui",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "ui"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "ui"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 80
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "policy-api-metrics",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "policy-api",
+          "app.kubernetes.io/part-of": "policy-pulse",
+          "policy-pulse.io/metrics": "true"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app.kubernetes.io/name": "policy-api"
+        },
+        "ports": [
+          {
+            "name": "management",
+            "port": 9091,
+            "targetPort": "management"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "billing-service-metrics",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "billing-service",
+          "app.kubernetes.io/part-of": "policy-pulse",
+          "policy-pulse.io/metrics": "true"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app.kubernetes.io/name": "billing-service"
+        },
+        "ports": [
+          {
+            "name": "management",
+            "port": 9091,
+            "targetPort": "management"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "customer-service-metrics",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "customer-service",
+          "app.kubernetes.io/part-of": "policy-pulse",
+          "policy-pulse.io/metrics": "true"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app.kubernetes.io/name": "customer-service"
+        },
+        "ports": [
+          {
+            "name": "management",
+            "port": 9091,
+            "targetPort": "management"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "notification-service-metrics",
+        "namespace": "policy-pulse",
+        "labels": {
+          "app.kubernetes.io/name": "notification-service",
+          "app.kubernetes.io/part-of": "policy-pulse",
+          "policy-pulse.io/metrics": "true"
+        }
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app.kubernetes.io/name": "notification-service"
+        },
+        "ports": [
+          {
+            "name": "management",
+            "port": 9091,
+            "targetPort": "management"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "allow-private-metrics",
+        "namespace": "policy-pulse"
+      },
+      "spec": {
+        "podSelector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/name",
+              "operator": "In",
+              "values": [
+                "policy-api",
+                "billing-service",
+                "customer-service",
+                "notification-service"
+              ]
+            }
+          ]
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "namespaceSelector": {
+                  "matchLabels": {
+                    "kubernetes.io/metadata.name": "monitoring"
+                  }
+                },
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "prometheus"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 9091
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

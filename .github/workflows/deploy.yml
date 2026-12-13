@@ -1,0 +1,65 @@
+name: Deploy reviewed release
+on:
+  workflow_dispatch:
+    inputs:
+      release_json:
+        description: 'Nonsecret release JSON containing all five immutable ECR image digests'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: policy-pulse-deployment
+  cancel-in-progress: false
+jobs:
+  deploy:
+    # Private EKS API: run only on your trusted VPC-connected runner.
+    runs-on: [self-hosted, linux, policy-pulse-vpc]
+    environment: deployment
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      EKS_CLUSTER_NAME: ${{ vars.EKS_CLUSTER_NAME }}
+      RELEASE_JSON: ${{ inputs.release_json }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Isolate the deployment kubeconfig
+        run: printf 'KUBECONFIG=%s/policy-pulse-kubeconfig\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate release without credentials
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; fs.writeFileSync("deploy/k8s/release.json", process.env.RELEASE_JSON)'
+          node deploy/k8s/render.mjs deploy/k8s/release.json deploy/k8s/rendered.json
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Verify the intended AWS account
+        env:
+          EXPECTED_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
+        run: |
+          test -n "$EXPECTED_ACCOUNT"
+          test "$(aws sts get-caller-identity --query Account --output text)" = "$EXPECTED_ACCOUNT"
+      - name: Select the explicit private cluster
+        run: |
+          test -n "$EKS_CLUSTER_NAME"
+          aws eks update-kubeconfig --name "$EKS_CLUSTER_NAME" --region "$AWS_REGION" --alias policy-pulse-release
+          kubectl --context policy-pulse-release -n policy-pulse get secret policy-api-secrets billing-service-secrets customer-service-secrets notification-service-secrets -o name
+          kubectl --context policy-pulse-release -n policy-pulse get configmap rds-ca -o name
+      - name: Validate then apply the reviewed manifests
+        run: |
+          kubectl --context policy-pulse-release apply --dry-run=server -f deploy/k8s/rendered.json
+          kubectl --context policy-pulse-release apply -f deploy/k8s/rendered.json
+          for service in policy-api billing-service customer-service notification-service ui; do
+            kubectl --context policy-pulse-release -n policy-pulse rollout status "deployment/$service" --timeout=600s
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reviewed-release
+          path: deploy/k8s/rendered.json
+          retention-days: 30
